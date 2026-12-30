@@ -17,6 +17,8 @@
 package org.springframework.util;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.Timeout.ThreadMode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -128,6 +130,15 @@ class PatternMatchUtilsTests {
 		assertMatches("**a", "aa");
 		assertMatches("**a", "ba");
 		assertDoesNotMatch("**a", "ab");
+	}
+
+	@Test
+	@Timeout(value = 5, threadMode = ThreadMode.SEPARATE_THREAD)
+	void manyWildcardsWithoutBacktracking() {
+		String pattern = "*a".repeat(20) + "*b";
+		String str = "a".repeat(100);
+		assertDoesNotMatch(pattern, str);
+		assertMatches(pattern, str + "b");
 	}
 
 	private void assertMatches(String pattern, String str) {
